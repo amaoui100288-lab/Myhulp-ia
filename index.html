@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniMind AI Core Hub v2.5</title>
+    <!-- FontAwesome para Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --accent-glow: #6366f1;
+            --accent-primary: #4f46e5;
+            --accent-hover: #4338ca;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --user-msg: #312e81;
+            --bot-msg: #1e293b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --sidebar-width: 320px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e2e8f0;
+            --accent-glow: #6366f1;
+            --accent-primary: #4f46e5;
+            --accent-hover: #4338ca;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --user-msg: #e0e7ff;
+            --bot-msg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 20px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .brand i {
+            color: var(--accent-glow);
+            font-size: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .config-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        select, input[type="text"], input[type="password"], input[type="number"], textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-size: 0.875rem;
+            outline: none;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--accent-primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-tertiary);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        /* Main Layout */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-secondary);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: var(--bg-tertiary);
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+        }
+
+        .status-badge.active .status-dot { background-color: var(--success); }
+        .status-badge.loading .status-dot { background-color: var(--warning); animation: pulse 1s infinite; }
+        .status-badge.error .status-dot { background-color: var(--danger); }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 80%;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .message.user .avatar {
+            background-color: var(--accent-primary);
+            color: white;
+        }
+
+        .message.bot .avatar {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-glow);
+        }
+
+        .bubble {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            position: relative;
+            word-break: break-word;
+        }
+
+        .message.user .bubble {
+            background-color: var(--user-msg);
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .message.bot .bubble {
+            background-color: var(--bot-msg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-bottom-left-radius: 2px;
+        }
+
+        .bubble pre {
+            background-color: #0002;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .input-wrapper textarea {
+            resize: none;
+            height: 50px;
+            max-height: 150px;
+        }
+
+        .send-btn {
+            height: 50px;
+            width: 50px;
+            border-radius: 8px;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            align-items: center;
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--bg-tertiary);
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent-primary); }
+        input:checked + .slider:before { transform: translateX(16px); }
+
+        /* Quick Action Bar */
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .chip {
+            padding: 6px 12px;
+            background-color: var(--bg-tertiary);
+            border-radius: 16px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        .chip:hover {
+            border-color: var(--accent-glow);
+            color: var(--accent-glow);
+        }
+
+        .panel-tab { display: none; }
+        .panel-tab.active { display: flex; flex-direction: column; gap: 12px; }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 12px;
+        }
+
+        .tab-btn {
+            padding: 8px 12px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--accent-glow);
+            border-bottom-color: var(--accent-glow);
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <!-- Sidebar / Panel de Configuración -->
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-brain"></i>
+            <span>OmniMind Hub</span>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('provider-tab')">Proveedor</button>
+            <button class="tab-btn" onclick="switchTab('params-tab')">Parámetros</button>
+            <button class="tab-btn" onclick="switchTab('data-tab')">Datos/RAG</button>
+        </div>
+
+        <!-- Tab 1: Selección de Motor/API -->
+        <div id="provider-tab" class="panel-tab active">
+            <div class="section-title">Modo de Ejecución</div>
+            
+            <div class="config-group">
+                <label for="provider-select">Motor de IA:</label>
+                <select id="provider-select" onchange="handleProviderChange()">
+                    <optgroup label="Modo API (Nube - Ligero)">
+                        <option value="openai">OpenAI (GPT-4o/3.5)</option>
+                        <option value="gemini">Google Gemini</option>
+                        <option value="openrouter" selected>OpenRouter (Multi-Model)</option>
+                        <option value="groq">Groq (Súper Rápido)</option>
+                        <option value="custom">API Personalizada (Ollama/LocalHost)</option>
+                    </optgroup>
+                    <optgroup label="Modo Local (Offline en Navegador - Opcional)">
+                        <option value="local-smol">SmolLM2 360M (Ligero - 450MB)</option>
+                        <option value="local-xenova">Llama-3.2-1B-Instruct (1.1GB)</option>
+                        <option value="local-phi">Phi-3-mini (1.8GB)</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <!-- Ajustes de API -->
+            <div id="api-config" class="config-group">
+                <label for="api-key">API Key:</label>
+                <input type="password" id="api-key" placeholder="sk-..." onchange="saveSettings()">
+
+                <label for="model-name">Modelo Seleccionado:</label>
+                <input type="text" id="model-name" value="google/gemini-2.0-flash-lite-001" onchange="saveSettings()">
+
+                <label for="api-url">URL Base (Opcional):</label>
+                <input type="text" id="api-url" placeholder="https://openrouter.ai/api/v1/chat/completions" onchange="saveSettings()">
+            </div>
+
+            <!-- Ajustes Locales (Opcional) -->
+            <div id="local-config" class="config-group" style="display: none;">
+                <p style="font-size:0.8rem; color:var(--text-muted);">
+                    Descarga el modelo directamente en el almacenamiento persistente de tu navegador WebGPU/WASM.
+                </p>
+                <button class="btn btn-secondary" id="download-btn" onclick="initLocalAI()">
+                    <i class="fa-solid fa-download"></i> Descargar/Cargar Modelo
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 2: Hiperparámetros & Prompt de Sistema -->
+        <div id="params-tab" class="panel-tab">
+            <div class="section-title">Ajustes del Modelo</div>
+            <div class="config-group">
+                <label>System Prompt (Personalidad):</label>
+                <textarea id="system-prompt" rows="3" placeholder="Eres un asistente experto y conciso..." onchange="saveSettings()">Eres un asistente inteligente, analítico, amable y multilingüe.</textarea>
+
+                <label>Temperatura: <span id="temp-val">0.7</span></label>
+                <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7" oninput="document.getElementById('temp-val').innerText=this.value; saveSettings();">
+
+                <label>Max Tokens:</label>
+                <input type="number" id="max-tokens" value="512" step="64" onchange="saveSettings()">
+            </div>
+        </div>
+
+        <!-- Tab 3: Datos de Contexto / RAG -->
+        <div id="data-tab" class="panel-tab">
+            <div class="section-title">Inyección de Datos (Contexto/RAG)</div>
+            <div class="config-group">
+                <label>Base de Conocimiento Personal:</label>
+                <textarea id="rag-data" rows="5" placeholder="Pega texto, documentación o datos JSON que la IA utilizará para responder..." onchange="saveSettings()"></textarea>
+
+                <label>Conectar con Sitios / Web:</label>
+                <button class="btn btn-outline" onclick="fetchWebContext()">
+                    <i class="fa-solid fa-globe"></i> Extraer Datos de URL
+                </button>
+            </div>
+        </div>
+
+        <hr style="border-color: var(--border-color); margin-top: auto;">
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button class="btn btn-outline" onclick="exportHistory()">
+                <i class="fa-solid fa-file-export"></i> Exportar Chat (JSON)
+            </button>
+            <button class="btn btn-danger" onclick="clearChat()">
+                <i class="fa-solid fa-trash"></i> Limpiar Historial
+            </button>
+        </div>
+    </aside>
+
+    <!-- Chat Principal -->
+    <main class="main-content">
+        <header>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="status-badge" id="status-badge">
+                    <span class="status-dot"></span>
+                    <span id="status-text">Listo (API)</span>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <label style="font-size: 0.8rem; display: flex; gap: 6px; align-items: center;">
+                    <i class="fa-solid fa-moon"></i>
+                    <div class="switch">
+                        <input type="checkbox" id="theme-toggle" onchange="toggleTheme()">
+                        <span class="slider"></span>
+                    </div>
+                </label>
+            </div>
+        </header>
+
+        <div style="padding: 12px 24px 0 24px;">
+            <div class="quick-actions">
+                <div class="chip" onclick="sendQuickPrompt('Resume el siguiente texto:')">📝 Resumir</div>
+                <div class="chip" onclick="sendQuickPrompt('Escribe un fragmento de código JavaScript para:')">💻 Código JS</div>
+                <div class="chip" onclick="sendQuickPrompt('Explícame de forma sencilla el concepto de:')">💡 Explicar Concepto</div>
+                <div class="chip" onclick="sendQuickPrompt('Traduce al inglés el siguiente texto:')">🌐 Traducir</div>
+            </div>
+        </div>
+
+        <div class="chat-container" id="chat-container">
+            <div class="message bot">
+                <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="bubble">
+                    ¡Hola! Soy <b>OmniMind AI Core</b>. Puedes usarme conectado a proveedores globales (OpenAI, Gemini, OpenRouter, Groq) o descargar mi modelo local para usarme 100% offline. Configura tus preferencias en la barra lateral.
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-wrapper">
+                <textarea id="user-input" placeholder="Escribe un mensaje o pregunta... (Enter para enviar, Shift+Enter para salto de línea)" onkeydown="handleKeyDown(event)"></textarea>
+                <button class="btn send-btn" onclick="sendMessage()" id="send-btn">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="toolbar">
+                <span><i class="fa-solid fa-database"></i> Contexto Inyectado: <strong id="context-status">Desactivado</strong></span>
+                <span style="margin-left: auto;"><i class="fa-solid fa-bolt"></i> <span id="active-engine-text">OpenRouter API</span></span>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+        window.transformersPipeline = pipeline;
+        env.allowLocalModels = false;
+        env.useBrowserCache = true;
+    </script>
+
+    <script>
+        const state = {
+            chatHistory: [],
+            localPipeline: null,
+            isLocalLoaded: false,
+            settings: {
+                provider: 'openrouter',
+                apiKey: '',
+                modelName: 'google/gemini-2.0-flash-lite-001',
+                apiUrl: 'https://openrouter.ai/api/v1/chat/completions',
+                systemPrompt: 'Eres un asistente inteligente, analítico, amable y multilingüe.',
+                temperature: 0.7,
+                maxTokens: 512,
+                ragData: '',
+                theme: 'dark'
+            }
+        };
+
+        window.onload = () => {
+            const saved = localStorage.getItem('omnimind_settings');
+            if (saved) {
+                state.settings = { ...state.settings, ...JSON.parse(saved) };
+            }
+            applySettingsToUI();
+            loadHistory();
+        };
+
+        function applySettingsToUI() {
+            document.getElementById('provider-select').value = state.settings.provider;
+            document.getElementById('api-key').value = state.settings.apiKey || '';
+            document.getElementById('model-name').value = state.settings.modelName;
+            document.getElementById('api-url').value = state.settings.apiUrl || '';
+            document.getElementById('system-prompt').value = state.settings.systemPrompt;
+            document.getElementById('temperature').value = state.settings.temperature;
+            document.getElementById('temp-val').innerText = state.settings.temperature;
+            document.getElementById('max-tokens').value = state.settings.maxTokens;
+            document.getElementById('rag-data').value = state.settings.ragData || '';
+            
+            handleProviderChange(false);
+            updateContextStatus();
+        }
+
+        function saveSettings() {
+            state.settings.provider = document.getElementById('provider-select').value;
+            state.settings.apiKey = document.getElementById('api-key').value;
+            state.settings.modelName = document.getElementById('model-name').value;
+            state.settings.apiUrl = document.getElementById('api-url').value;
+            state.settings.systemPrompt = document.getElementById('system-prompt').value;
+            state.settings.temperature = parseFloat(document.getElementById('temperature').value);
+            state.settings.maxTokens = parseInt(document.getElementById('max-tokens').value);
+            state.settings.ragData = document.getElementById('rag-data').value;
+
+            localStorage.setItem('omnimind_settings', JSON.stringify(state.settings));
+            updateContextStatus();
+        }
+
+        function updateContextStatus() {
+            const statusEl = document.getElementById('context-status');
+            if (state.settings.ragData && state.settings.ragData.trim() !== '') {
+                statusEl.innerText = "Activo (" + state.settings.ragData.length + " caracteres)";
+                statusEl.style.color = "var(--success)";
+            } else {
+                statusEl.innerText = "Desactivado";
+                statusEl.style.color = "var(--text-muted)";
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function handleProviderChange(save = true) {
+            const provider = document.getElementById('provider-select').value;
+            const apiConfig = document.getElementById('api-config');
+            const localConfig = document.getElementById('local-config');
+            const engineText = document.getElementById('active-engine-text');
+
+            if (provider.startsWith('local')) {
+                apiConfig.style.display = 'none';
+                localConfig.style.display = 'flex';
+                engineText.innerText = "Local (Transformers.js)";
+                
+                if (state.isLocalLoaded) {
+                    setStatus('active', 'Modelo Local Listo');
+                } else {
+                    setStatus('loading', 'Modelo Local No Cargado');
+                }
+            } else {
+                apiConfig.style.display = 'flex';
+                localConfig.style.display = 'none';
+                engineText.innerText = provider.toUpperCase() + " API";
+                setStatus('active', 'Modo API Configurado');
+
+                if (provider === 'openai') {
+                    if (!document.getElementById('api-url').value) document.getElementById('api-url').value = 'https://api.openai.com/v1/chat/completions';
+                    document.getElementById('model-name').value = 'gpt-3.5-turbo';
+                } else if (provider === 'gemini') {
+                    document.getElementById('model-name').value = 'gemini-1.5-flash';
+                } else if (provider === 'openrouter') {
+                    document.getElementById('api-url').value = 'https://openrouter.ai/api/v1/chat/completions';
+                } else if (provider === 'groq') {
+                    document.getElementById('api-url').value = 'https://api.groq.com/openai/v1/chat/completions';
+                    document.getElementById('model-name').value = 'llama3-8b-8192';
+                }
+            }
+            if (save) saveSettings();
+        }
+
+        function setStatus(type, label) {
+            const badge = document.getElementById('status-badge');
+            const text = document.getElementById('status-text');
+            badge.className = 'status-badge ' + type;
+            text.innerText = label;
+        }
+
+        async function initLocalAI() {
+            const btn = document.getElementById('download-btn');
+            const provider = document.getElementById('provider-select').value;
+            
+            let modelId = 'Xenova/SmolLM2-360M-Instruct';
+            if (provider === 'local-xenova') modelId = 'Xenova/Llama-3.2-1B-Instruct';
+            if (provider === 'local-phi') modelId = 'Xenova/Phi-3-mini-4k-instruct';
+
+            try {
+                setStatus('loading', 'Descargando/Cargando Modelo...');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Cargando Modelo Local...';
+
+                if (!window.transformersPipeline) {
+                    throw new Error("El módulo de Transformers aún no se ha cargado.");
+                }
+
+                state.localPipeline = await window.transformersPipeline('text-generation', modelId);
+                state.isLocalLoaded = true;
+                
+                setStatus('active', 'Modelo Local Listo');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Modelo Cargado';
+                alert('¡Modelo local cargado exitosamente!');
+            } catch (err) {
+                setStatus('error', 'Error al Cargar');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Reintentar Carga';
+                alert('Error al descargar el modelo local: ' + err.message);
+            }
+        }
+
+        async function sendMessage() {
+            const inputEl = document.getElementById('user-input');
+            const text = inputEl.value.trim();
+            if (!text) return;
+
+            inputEl.value = '';
+            appendMessage('user', text);
+
+            const provider = state.settings.provider;
+
+            if (provider.startsWith('local')) {
+                if (!state.isLocalLoaded) {
+                    alert('Por favor haz clic en "Descargar/Cargar Modelo" antes de enviar tu mensaje.');
+                    return;
+                }
+                await processLocalQuery(text);
+            } else {
+                await processAPIQuery(text);
+            }
+        }
+
+        function appendMessage(sender, content) {
+            const container = document.getElementById('chat-container');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+
+            const icon = sender === 'user' ? 'fa-user' : 'fa-robot';
+            let formattedContent = content
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+                .replace(/\n/g, '<br>');
+
+            msgDiv.innerHTML = `
+                <div class="avatar"><i class="fa-solid ${icon}"></i></div>
+                <div class="bubble">${formattedContent}</div>
+            `;
+
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+
+            state.chatHistory.push({ sender, content, timestamp: new Date() });
+            saveHistory();
+        }
+
+        async function processLocalQuery(userText) {
+            setStatus('loading', 'Generando Respuesta...');
+            appendMessage('bot', '<i>Pensando localmente (sin internet)...</i>');
+            const lastMsgBubble = document.querySelector('#chat-container .message.bot:last-child .bubble');
+
+            try {
+                let contextPrompt = "";
+                if (state.settings.ragData) {
+                    contextPrompt = `[Contexto Inyectado]: ${state.settings.ragData}\n\n`;
+                }
+
+                const prompt = `${state.settings.systemPrompt}\n${contextPrompt}Usuario: ${userText}\nRespuesta:`;
+                const out = await state.localPipeline(prompt, {
+                    max_new_tokens: state.settings.maxTokens,
+                    temperature: state.settings.temperature
+                });
+
+                const reply = out[0].generated_text.replace(prompt, '').trim();
+                lastMsgBubble.innerHTML = reply.replace(/\n/g, '<br>');
+                setStatus('active', 'Modelo Local Listo');
+            } catch (err) {
+                lastMsgBubble.innerHTML = '<span style="color:var(--danger)">Error: ' + err.message + '</span>';
+                setStatus('error', 'Error de Procesamiento');
+            }
+        }
+
+        async function processAPIQuery(userText) {
+            if (!state.settings.apiKey && state.settings.provider !== 'custom') {
+                alert('Por favor ingresa tu API Key en la barra lateral de configuración.');
+                return;
+            }
+
+            setStatus('loading', 'Consultando API...');
+            appendMessage('bot', '<i>Procesando con ' + state.settings.provider.toUpperCase() + '...</i>');
+            const lastMsgBubble = document.querySelector('#chat-container .message.bot:last-child .bubble');
+
+            let endpoint = state.settings.apiUrl;
+            let headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${state.settings.apiKey}`
+            };
+
+            let systemMessage = state.settings.systemPrompt;
+            if (state.settings.ragData) {
+                systemMessage += `\n\nContexto Adicional:\n${state.settings.ragData}`;
+            }
+
+            const messages = [
+                { role: 'system', content: systemMessage },
+                ...state.chatHistory.slice(-6).map(m => ({
+                    role: m.sender === 'user' ? 'user' : 'assistant',
+                    content: m.content
+                })),
+                { role: 'user', content: userText }
+            ];
+
+            const bodyData = {
+                model: state.settings.modelName,
+                messages: messages,
+                temperature: state.settings.temperature,
+                max_tokens: state.settings.maxTokens
+            };
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(bodyData)
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.error?.message || `HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const reply = data.choices[0].message.content;
+
+                lastMsgBubble.innerHTML = reply
+                    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                    .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+                    .replace(/\n/g, '<br>');
+
+                setStatus('active', 'API Conectada');
+            } catch (err) {
+                lastMsgBubble.innerHTML = '<span style="color:var(--danger)">Error de API: ' + err.message + '</span>';
+                setStatus('error', 'Error API');
+            }
+        }
+
+        async function fetchWebContext() {
+            const url = prompt("Ingresa la URL del sitio web para extraer su contenido:");
+            if (!url) return;
+
+            try {
+                setStatus('loading', 'Obteniendo datos de web...');
+                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+                const response = await fetch(proxyUrl);
+                const data = await response.json();
+
+                const doc = new DOMParser().parseFromString(data.contents, 'text/html');
+                const textContent = doc.body.innerText.replace(/\s+/g, ' ').substring(0, 3000);
+
+                state.settings.ragData = `Contenido extraído de (${url}):\n${textContent}`;
+                document.getElementById('rag-data').value = state.settings.ragData;
+                saveSettings();
+
+                alert('¡Contenido web extraído exitosamente e inyectado en el contexto!');
+                setStatus('active', 'Datos Extraídos');
+            } catch (err) {
+                alert('Error al extraer contenido web: ' + err.message);
+                setStatus('error', 'Error Web Extraction');
+            }
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function sendQuickPrompt(promptText) {
+            document.getElementById('user-input').value = promptText + " ";
+            document.getElementById('user-input').focus();
+        }
+
+        function toggleTheme() {
+            const theme = document.getElementById('theme-toggle').checked ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', theme);
+            state.settings.theme = theme;
+            saveSettings();
+        }
+
+        function clearChat() {
+            if (confirm('¿Estás seguro de borrar el historial de conversación?')) {
+                state.chatHistory = [];
+                localStorage.removeItem('omnimind_chat_history');
+                document.getElementById('chat-container').innerHTML = `
+                    <div class="message bot">
+                        <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                        <div class="bubble">Historial limpiado. ¡Inicia una nueva conversación!</div>
+                    </div>
+                `;
+            }
+        }
+
+        function saveHistory() {
+            localStorage.setItem('omnimind_chat_history', JSON.stringify(state.chatHistory));
+        }
+
+        function loadHistory() {
+            const saved = localStorage.getItem('omnimind_chat_history');
+            if (saved) {
+                state.chatHistory = JSON.parse(saved);
+                if (state.chatHistory.length > 0) {
+                    const container = document.getElementById('chat-container');
+                    container.innerHTML = '';
+                    state.chatHistory.forEach(m => appendMessageUIOnly(m.sender, m.content));
+                }
+            }
+        }
+
+        function appendMessageUIOnly(sender, content) {
+            const container = document.getElementById('chat-container');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+            const icon = sender === 'user' ? 'fa-user' : 'fa-robot';
+            let formattedContent = content
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+                .replace(/\n/g, '<br>');
+
+            msgDiv.innerHTML = `
+                <div class="avatar"><i class="fa-solid ${icon}"></i></div>
+                <div class="bubble">${formattedContent}</div>
+            `;
+            container.appendChild(msgDiv);
+        }
+
+        function exportHistory() {
+            const blob = new Blob([JSON.stringify(state.chatHistory, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `omnimind-chat-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
